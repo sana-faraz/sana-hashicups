@@ -1,7 +1,5 @@
 provider "aws" {
   region     = var.aws_region
-  access_key = "ASIAXRUDEVLC3MR2ZGCK"
-  secret_key = "h37Bl0AydqVeqcIiH8yif7yDYe5tkVgP5DI+m6Ux"
 }
 
 # Security group to allow HTTP
