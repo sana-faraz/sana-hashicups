@@ -4,8 +4,18 @@ variable "aws_region" {
   default     = "us-west-1"
 }
 
+variable "project_name" {
+  default = "sana-demo"
+}
+
+variable "s3_bucket_name" {
+  default = "hashicups-bucket"
+}
+
+variable "ramdom_id_length" {
+  default = 4
+}
+
 variable "instance_type" {
-  description = "EC2 instance type"
-  type        = string
-  default     = "t2.micro"
+  default = "t2.micro"
 }

@@ -1,6 +1,6 @@
 #!/bin/bash
 yum update -y
-yum install -y docker
+yum install -y docker amazon-cloudwatch-agent
 systemctl start docker
 systemctl enable docker
 
@@ -85,6 +85,12 @@ services:
     environment:
       - NEXT_PUBLIC_PUBLIC_API_URL=http://localhost
       - NEXT_PUBLIC_FOOTER_FLAG=This is the next level.
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-west-1
+        awslogs-group: /ec2/sana-demo
+        awslogs-stream: frontend
   nginx:
     image: nginx:alpine
     links:
@@ -100,6 +106,12 @@ services:
     environment:
       - PRODUCT_API_URI=http://product-api:9090
       - PAYMENT_API_URI=http://payments:8080
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: us-west-1
+        awslogs-group: /ec2/sana-demo
+        awslogs-stream: public-api
     links:
       - 'product-api:product-api'
       - 'payments:payments'
@@ -128,4 +140,29 @@ services:
 
 EOF
 
+cat <<'EOF' > /opt/aws/amazon-cloudwatch-agent/bin/config.json
+{
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          { 
+            "file_path": "/var/log/messages", 
+            "log_group_name": "/ec2/sana-demo", 
+            "log_stream_name": "{instance_id}-sys" 
+          }
+        ]
+      }
+    }
+  }
+}
+EOF
+
+/opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl \
+  -a fetch-config -m ec2 -c file:/opt/aws/amazon-cloudwatch-agent/bin/config.json -s
+
+sleep 10
+
 /usr/local/bin/docker-compose up -d
+
+
